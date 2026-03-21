@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Xcode
+build/
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcuserstate
+
+# Swift Package Manager
+# .build/ is used by SwiftPM for build artifacts
+.build/
+# .swiftpm/ is used by Xcode for SwiftPM state
+.swiftpm/
+
+# Unit tests
+*.xccheckout
+*.xcresult
+
+# Other
+*.moved-aside
+*~
+*.swp
+*.swo
