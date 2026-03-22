@@ -14,6 +14,10 @@ class AudioRecorder: NSObject, AVAudioRecorderDelegate {
     
     private var stopContinuation: CheckedContinuation<URL, Error>?
     
+    init(recordingsDirectoryOverride: URL? = nil) {
+        super.init()
+    }
+    
     private var recordingsDirectory: URL {
         let paths = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)
         let recordingsPath = paths[0].appendingPathComponent("recordings", isDirectory: true)
@@ -21,10 +25,6 @@ class AudioRecorder: NSObject, AVAudioRecorderDelegate {
             try? FileManager.default.createDirectory(at: recordingsPath, withIntermediateDirectories: true)
         }
         return recordingsPath
-    }
-    
-    private override init() {
-        super.init()
     }
     
     func startRecording() async throws -> URL {

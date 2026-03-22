@@ -15,7 +15,10 @@ let package = Package(
             dependencies: [],
             path: "TranscribeMe/Sources",
             resources: [
-                .process("../Resources/Info.plist")
+                .process("../Resources/Info.plist"),
+                .process("../Resources/ggml-tiny.bin"),
+                .process("../Resources/whisper-cli"),
+                .process("../Resources/ggml-metal.metal")
             ],
             swiftSettings: [
                 .define("DEBUG", .when(configuration: .debug))

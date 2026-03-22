@@ -33,7 +33,7 @@ final class RemoteWhisperProviderTests: XCTestCase {
     }
     
     func testTranscribeSuccess() async throws {
-        let json = "{\"text\": \"Hello world\"}"
+        let json = "{\"transcription\": \"Hello world\"}"
         session.data = json.data(using: .utf8)
         
         // Create a dummy file
@@ -47,7 +47,7 @@ final class RemoteWhisperProviderTests: XCTestCase {
         
         XCTAssertEqual(result, "Hello world")
         XCTAssertEqual(session.lastRequest?.httpMethod, "POST")
-        XCTAssertEqual(session.lastRequest?.value(forHTTPHeaderField: "Authorization"), "Bearer test-key")
+        XCTAssertEqual(session.lastRequest?.value(forHTTPHeaderField: "x-api-key"), "test-key")
         
         let contentType = session.lastRequest?.value(forHTTPHeaderField: "Content-Type")
         XCTAssertTrue(contentType?.contains("multipart/form-data") ?? false)

@@ -66,8 +66,9 @@ class RemoteWhisperProvider: TranscriptionProvider {
         
         request.httpBody = body
         
-        logger.info("request headers: \(request.allHTTPHeaderFields.debugDescription)")
-        logger.info("Sending transcription request to \(url) (size: \(body.count) bytes)")
+        // KD-033: Do NOT log the entire header set, as it contains sensitive x-api-key.
+        // logger.info("request headers: \(request.allHTTPHeaderFields.debugDescription)")
+        logger.info("Sending transcription request to \(url.host ?? "unknown host") (size: \(body.count) bytes)")
         
         let (data, response) = try await session.data(for: request)
         
@@ -101,6 +102,9 @@ enum TranscriptionError: Error, LocalizedError {
     case invalidResponse
     case apiError(message: String)
     case parseError
+    case modelNotFound
+    case helperNotFound
+    case inferenceFailed(status: Int32)
     
     var errorDescription: String? {
         switch self {
@@ -108,6 +112,9 @@ enum TranscriptionError: Error, LocalizedError {
         case .invalidResponse: return "Invalid response from transcription API."
         case .apiError(let message): return "Transcription API Error: \(message)"
         case .parseError: return "Failed to parse transcription API response."
+        case .modelNotFound: return "Offline model not found."
+        case .helperNotFound: return "In-app helper (whisper-cli) missing."
+        case .inferenceFailed(let status): return "Offline inference failed with exit code \(status)."
         }
     }
 }

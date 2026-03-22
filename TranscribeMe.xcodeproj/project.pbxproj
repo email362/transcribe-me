@@ -16,9 +16,14 @@
 		544D484B1E000008 /* Logging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000008; };
 		544D484B1E000009 /* TranscriptionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000009; };
 		544D484B1E00000A /* TranscriptionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E00000A; };
+		544D484B1E000014 /* OfflineModelManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000014; };
+		544D484B1E000015 /* WhisperCppProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000015; };
 		544D484B1E00000B /* MenuBarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E00000B; };
 		544D484B1E00000C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E00000C; };
 		544D484B1E00000D /* TranscribeMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544D484A1E00000D; };
+		544D484B1E000010 /* ggml-tiny.bin in Resources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000010; };
+		544D484B1E000011 /* whisper-cli in Resources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000011; };
+		544D484B1E000013 /* ggml-metal.metal in Resources */ = {isa = PBXBuildFile; fileRef = 544D484A1E000013; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,10 +36,16 @@
 		544D484A1E000008 /* Logging.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Logging.swift; sourceTree = "<group>"; };
 		544D484A1E000009 /* TranscriptionCoordinator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TranscriptionCoordinator.swift; sourceTree = "<group>"; };
 		544D484A1E00000A /* TranscriptionProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TranscriptionProvider.swift; sourceTree = "<group>"; };
+		544D484A1E000014 /* OfflineModelManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OfflineModelManager.swift; sourceTree = "<group>"; };
+		544D484A1E000015 /* WhisperCppProvider.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhisperCppProvider.swift; sourceTree = "<group>"; };
 		544D484A1E00000B /* MenuBarManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MenuBarManager.swift; sourceTree = "<group>"; };
 		544D484A1E00000C /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		544D484A1E00000D /* TranscribeMeApp.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TranscribeMeApp.swift; sourceTree = "<group>"; };
 		544D484A1E00000E /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = TranscribeMe/Resources/Info.plist; sourceTree = "<group>"; };
+		544D484A1E000010 /* ggml-tiny.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = TranscribeMe/Resources/ggml-tiny.bin; sourceTree = "<group>"; };
+		544D484A1E000011 /* whisper-cli */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.executable"; path = TranscribeMe/Resources/whisper-cli; sourceTree = "<group>"; };
+		544D484A1E000012 /* refresh_assets.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; path = TranscribeMe/Resources/refresh_assets.sh; sourceTree = "<group>"; };
+		544D484A1E000013 /* ggml-metal.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = TranscribeMe/Resources/ggml-metal.metal; sourceTree = "<group>"; };
 		544D484A1E00000F /* TranscribeMe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TranscribeMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -54,6 +65,10 @@
 			children = (
 				544D484E1E000002 /* Sources */,
 				544D484A1E00000E /* Info.plist */,
+				544D484A1E000010 /* ggml-tiny.bin */,
+				544D484A1E000011 /* whisper-cli */,
+				544D484A1E000012 /* refresh_assets.sh */,
+				544D484A1E000013 /* ggml-metal.metal */,
 				544D484A1E00000F /* TranscribeMe.app */,
 			);
 			sourceTree = "<group>";
@@ -86,8 +101,10 @@
 				544D484A1E000005 /* HotkeyMonitor.swift */,
 				544D484A1E000007 /* KeychainManager.swift */,
 				544D484A1E000008 /* Logging.swift */,
+				544D484A1E000014 /* OfflineModelManager.swift */,
 				544D484A1E000009 /* TranscriptionCoordinator.swift */,
 				544D484A1E00000A /* TranscriptionProvider.swift */,
+				544D484A1E000015 /* WhisperCppProvider.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -153,6 +170,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				544D484B1E000010 /* ggml-tiny.bin in Resources */,
+				544D484B1E000011 /* whisper-cli in Resources */,
+				544D484B1E000013 /* ggml-metal.metal in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -170,8 +190,10 @@
 				544D484B1E000005 /* HotkeyMonitor.swift in Sources */,
 				544D484B1E000007 /* KeychainManager.swift in Sources */,
 				544D484B1E000008 /* Logging.swift in Sources */,
+				544D484B1E000014 /* OfflineModelManager.swift in Sources */,
 				544D484B1E000009 /* TranscriptionCoordinator.swift in Sources */,
 				544D484B1E00000A /* TranscriptionProvider.swift in Sources */,
+				544D484B1E000015 /* WhisperCppProvider.swift in Sources */,
 				544D484B1E00000B /* MenuBarManager.swift in Sources */,
 				544D484B1E00000C /* SettingsView.swift in Sources */,
 				544D484B1E00000D /* TranscribeMeApp.swift in Sources */,

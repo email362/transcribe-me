@@ -22,7 +22,7 @@ class AppState: ObservableObject {
     
     static let shared = AppState()
     
-    private init() {}
+    init() {}
     
     func transition(to newStatus: AppStatus, message: String? = nil) {
         if Thread.isMainThread {

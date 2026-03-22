@@ -7,23 +7,46 @@ class TranscriptionCoordinator: ObservableObject {
     static let shared = TranscriptionCoordinator()
     
     private let logger = Logger(subsystem: "com.transcribe-me", category: "TranscriptionCoordinator")
-    private let appState = AppState.shared
-    private let recorder = AudioRecorder.shared
-    private let provider = RemoteWhisperProvider()
-    private let accessibility = AccessibilityService.shared
+    private let appState: AppState
+    private let recorder: AudioRecorder
+    private let remoteProvider: TranscriptionProvider
+    private let offlineProvider: TranscriptionProvider
+    private let accessibility: AccessibilityService
+    private let settings: SettingsManager
+    
+    private var provider: TranscriptionProvider {
+        switch settings.providerKind {
+        case .openAICompatible:
+            return remoteProvider
+        case .whisperCppOffline:
+            return offlineProvider
+        }
+    }
     
     private var currentRecordingURL: URL?
     private var lastTranscript: String?
     private var isStartingRecording = false
     private var cancellables = Set<AnyCancellable>()
     
-    private init() {
+    init(appState: AppState = .shared,
+         recorder: AudioRecorder = .shared,
+         remoteProvider: TranscriptionProvider = RemoteWhisperProvider(),
+         offlineProvider: TranscriptionProvider = WhisperCppProvider(),
+         accessibility: AccessibilityService = .shared,
+         settings: SettingsManager = .shared) {
+        self.appState = appState
+        self.recorder = recorder
+        self.remoteProvider = remoteProvider
+        self.offlineProvider = offlineProvider
+        self.accessibility = accessibility
+        self.settings = settings
+        
         recorder.onAutoStop = { [weak self] in
-            self?.handleStopRecording()
+            Task { await self?.handleStopRecording() }
         }
         
         // Observe settings changes to update configuration state
-        SettingsManager.shared.objectWillChange
+        settings.objectWillChange
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 // Delay slightly to allow @Published properties to update
@@ -39,7 +62,7 @@ class TranscriptionCoordinator: ObservableObject {
         case .idle:
             startRecording()
         case .recording:
-            handleStopRecording()
+            Task { await handleStopRecording() }
         case .error:
             // Allow recovery from ERROR state via hotkey
             resetToReadyState()
@@ -67,29 +90,27 @@ class TranscriptionCoordinator: ObservableObject {
         }
     }
     
-    func handleStopRecording() {
+    func handleStopRecording() async {
         guard appState.status == .recording else { return }
         
         appState.transition(to: .finalizing)
         
-        Task {
-            do {
-                let url = try await recorder.stopRecording()
-                appState.transition(to: .transcribing)
-                
-                let transcript = try await provider.transcribe(audioURL: url)
-                self.lastTranscript = transcript
+        do {
+            let url = try await recorder.stopRecording()
+            appState.transition(to: .transcribing)
+            
+            let transcript = try await provider.transcribe(audioURL: url)
+            self.lastTranscript = transcript
+            recorder.cleanup(url: url)
+            self.currentRecordingURL = nil
+            
+            await performInsertion(transcript: transcript)
+        } catch {
+            logger.error("Stop/transcribe failed: \(error.localizedDescription)")
+            appState.transition(to: .error, message: error.localizedDescription)
+            if let url = currentRecordingURL {
                 recorder.cleanup(url: url)
                 self.currentRecordingURL = nil
-                
-                await performInsertion(transcript: transcript)
-            } catch {
-                logger.error("Stop/transcribe failed: \(error.localizedDescription)")
-                appState.transition(to: .error, message: error.localizedDescription)
-                if let url = currentRecordingURL {
-                    recorder.cleanup(url: url)
-                    self.currentRecordingURL = nil
-                }
             }
         }
     }
@@ -116,7 +137,7 @@ class TranscriptionCoordinator: ObservableObject {
     }
     
     func resetToReadyState() {
-        if SettingsManager.shared.isConfigured {
+        if settings.isConfigured {
             appState.transition(to: .idle)
         } else {
             appState.transition(to: .unconfigured)
@@ -124,7 +145,7 @@ class TranscriptionCoordinator: ObservableObject {
     }
     
     private func validateConfiguration() {
-        if !SettingsManager.shared.isConfigured {
+        if !settings.isConfigured {
             if appState.status == .idle || appState.status == .error || appState.status == .clipboardFallback {
                 appState.transition(to: .unconfigured)
             }
