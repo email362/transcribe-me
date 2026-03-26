@@ -228,7 +228,9 @@ struct SettingsView: View {
                 }
             }
         }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
         .padding()
-        .frame(width: 400)
+        .frame(width: 440, height: 560)
     }
 }

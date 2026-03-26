@@ -2,18 +2,23 @@ import Foundation
 import OSLog
 
 protocol ProcessRunner {
-    func run(executableURL: URL, arguments: [String]) async throws -> (terminationStatus: Int32, outputData: Data?)
+    func run(executableURL: URL, arguments: [String]) async throws -> (terminationStatus: Int32, terminationReason: Process.TerminationReason, stderr: String?)
 }
 
 class DefaultProcessRunner: ProcessRunner {
-    func run(executableURL: URL, arguments: [String]) async throws -> (terminationStatus: Int32, outputData: Data?) {
+    func run(executableURL: URL, arguments: [String]) async throws -> (terminationStatus: Int32, terminationReason: Process.TerminationReason, stderr: String?) {
         let process = Process()
         process.executableURL = executableURL
         process.arguments = arguments
         
+        let errorPipe = Pipe()
+        process.standardError = errorPipe
+        
         return try await withCheckedThrowingContinuation { continuation in
             process.terminationHandler = { process in
-                continuation.resume(returning: (process.terminationStatus, nil))
+                let errorData = try? errorPipe.fileHandleForReading.readToEnd()
+                let errorString = errorData.flatMap { String(data: $0, encoding: .utf8) }
+                continuation.resume(returning: (process.terminationStatus, process.terminationReason, errorString))
             }
             
             do {
@@ -83,7 +88,21 @@ class WhisperCppProvider: TranscriptionProvider {
         
         logger.info("Running whisper-cli: \(arguments.joined(separator: " "))")
         
-        let (status, _) = try await processRunner.run(executableURL: helperURL, arguments: arguments)
+        var (status, reason, stderr) = try await processRunner.run(executableURL: helperURL, arguments: arguments)
+        
+        // Retry logic: if crash-like status (11), retry with -ng (no GPU)
+        if status == 11 {
+            logger.warning("whisper-cli failed with status 11 (potential GPU crash, reason: \(reason.rawValue)). Stderr: \(stderr ?? "none"). Retrying with CPU (-ng)...")
+            var retryArguments = arguments
+            retryArguments.append("-ng")
+            (status, reason, stderr) = try await processRunner.run(executableURL: helperURL, arguments: retryArguments)
+            
+            if status == 0 {
+                logger.info("whisper-cli CPU retry succeeded.")
+            } else {
+                logger.error("whisper-cli CPU retry failed with status \(status) (reason: \(reason.rawValue)). Stderr: \(stderr ?? "none").")
+            }
+        }
         
         if status == 0 {
             let jsonURL = outputFile.appendingPathExtension("json")

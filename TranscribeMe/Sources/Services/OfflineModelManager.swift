@@ -30,11 +30,11 @@ class OfflineModelManager: ObservableObject {
     private let modelsDirectory: URL
     
     let catalog: [OfflineModel] = [
-        OfflineModel(id: "tiny", name: "Tiny (Bundled)", filename: "ggml-tiny.bin", size: "75 MB", url: nil, checksum: nil, notes: "Fastest, lowest accuracy"),
-        OfflineModel(id: "base", name: "Base", filename: "ggml-base.bin", size: "141 MB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"), checksum: "60ed302214487373043d611681376b50901e9976", notes: "Good balance of speed and accuracy"),
-        OfflineModel(id: "small", name: "Small", filename: "ggml-small.bin", size: "466 MB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"), checksum: "2966835a646bc20e28f346b97669d2d415712e52", notes: "Better accuracy, slower than base"),
-        OfflineModel(id: "medium", name: "Medium", filename: "ggml-medium.bin", size: "1.4 GB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin"), checksum: "8678601633513a0785c404df77c0505b3cb24584", notes: "High accuracy, high resource usage"),
-        OfflineModel(id: "large-v3-turbo", name: "Large V3 Turbo", filename: "ggml-large-v3-turbo.bin", size: "1.5 GB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin"), checksum: "538e7887550131ee6345ec41ca6c2438596634c4", notes: "Latest large model with turbo speed")
+        OfflineModel(id: "tiny", name: "Tiny (Bundled)", filename: "ggml-tiny.bin", size: "75 MB", url: nil, checksum: "bd577a113a864445d4c299885e0cb97d4ba92b5f", notes: "Fastest, lowest accuracy"),
+        OfflineModel(id: "base", name: "Base", filename: "ggml-base.bin", size: "141 MB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"), checksum: "465707469ff3a37a2b9b8d8f89f2f99de7299dac", notes: "Good balance of speed and accuracy"),
+        OfflineModel(id: "small", name: "Small", filename: "ggml-small.bin", size: "466 MB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin"), checksum: "55356645c2b361a969dfd0ef2c5a50d530afd8d5", notes: "Better accuracy, slower than base"),
+        OfflineModel(id: "medium", name: "Medium", filename: "ggml-medium.bin", size: "1.4 GB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-medium.bin"), checksum: "fd9727b6e1217c2f614f9b698455c4ffd82463b4", notes: "High accuracy, high resource usage"),
+        OfflineModel(id: "large-v3-turbo", name: "Large V3 Turbo", filename: "ggml-large-v3-turbo.bin", size: "1.5 GB", url: URL(string: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin"), checksum: "4af2b29d7ec73d781377bfd1758ca957a807e941", notes: "Latest large model with turbo speed")
     ]
     
     init() {

@@ -123,6 +123,9 @@ class TranscriptionCoordinator: ObservableObject {
         
         switch result {
         case .directInserted:
+            let pasteboard = NSPasteboard.general
+            pasteboard.clearContents()
+            pasteboard.setString(transcript, forType: .string)
             resetToReadyState()
         case .clipboardFallback(let reason):
             appState.transition(to: .clipboardFallback, message: "Direct insertion failed (\(reason)). Transcript copied to clipboard.")
